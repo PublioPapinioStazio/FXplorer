@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">FXplorer</string>
+    <string name="internal_storage">Memoria interna</string>
+    <string name="folder_empty">Cartella vuota</string>
+    <!-- Contatore di una cartella protetta da Android: il contenuto non e' leggibile. -->
+    <string name="count_unknown">—</string>
+    <string name="folder_not_accessible">Android non consente l\'accesso a questa cartella</string>
+    <string name="permission_rationale">Per elencare i file della memoria interna, FXplorer ha bisogno dell\'accesso a tutti i file.</string>
+    <string name="permission_grant">Concedi l\'accesso</string>
+
+    <string name="action_delete">Elimina</string>
+    <string name="cancel">Annulla</string>
+
+    <!-- Conferma di eliminazione. Con una sola voce si nomina, con piu' voci si contano. -->
+    <string name="delete_confirm_one">Eliminazione «%1$s»</string>
+    <plurals name="delete_confirm_many">
+        <item quantity="one">Eliminazione %d elemento</item>
+        <item quantity="other">Eliminazione %d elementi</item>
+    </plurals>
+    <string name="delete_warning_permanent">L\'eliminazione è definitiva, si vuole procedere?</string>
+    <plurals name="delete_failed">
+        <item quantity="one">Non è stato possibile eliminare %d elemento</item>
+        <item quantity="other">Non è stato possibile eliminare %d elementi</item>
+    </plurals>
+
+    <string name="action_move">Sposta</string>
+    <string name="move_here">Sposta qui</string>
+    <!-- Titolo della barra durante lo spostamento, mostrato in corsivo. -->
+    <string name="move_mode_title">Spostamento file</string>
+
+    <!-- Striscia dello spostamento in attesa, e avvisi di cosa non e' stato spostato. -->
+    <plurals name="move_pending">
+        <item quantity="one">%d elemento da spostare</item>
+        <item quantity="other">%d elementi da spostare</item>
+    </plurals>
+    <plurals name="move_skipped_existing">
+        <item quantity="one">%d elemento non spostato: il nome è già presente nella destinazione</item>
+        <item quantity="other">%d elementi non spostati: i nomi sono già presenti nella destinazione</item>
+    </plurals>
+    <plurals name="move_failed">
+        <item quantity="one">Non è stato possibile spostare %d elemento</item>
+        <item quantity="other">Non è stato possibile spostare %d elementi</item>
+    </plurals>
+
+    <string name="action_new_folder">Nuova cartella</string>
+    <string name="new_folder_hint">Nome della cartella</string>
+    <string name="new_folder_create">Crea</string>
+    <string name="new_folder_error_illegal">Il nome non può contenere il carattere /</string>
+    <string name="new_folder_error_leading_dot">Un nome che inizia con un punto non sarebbe visibile in FXplorer</string>
+    <string name="new_folder_error_exists">Esiste già un elemento con questo nome</string>
+    <string name="new_folder_failed">Non è stato possibile creare la cartella</string>
+
+    <string name="action_share">Condividi</string>
+    <string name="share_failed">Non è stato possibile condividere i file selezionati</string>
+
+    <!-- Tendina degli oggetti nascosti. -->
+    <string name="hidden_hide_action">Nascondi %1$s</string>
+    <string name="hidden_reveal_action">Mostra %1$s</string>
+    <string name="hidden_show_toggle">Mostra oggetti nascosti</string>
+
+    <!-- Come si chiama cio' su cui si sta agendo, per comporre l'etichetta della tendina. -->
+    <string name="subject_file">file</string>
+    <string name="subject_folder">cartella</string>
+    <!-- Usato quando non c'e' selezione: la voce e' spenta ma l'etichetta resta leggibile. -->
+    <string name="subject_objects_generic">oggetti</string>
+    <plurals name="subject_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d file</item>
+    </plurals>
+    <plurals name="subject_folders">
+        <item quantity="one">%d cartella</item>
+        <item quantity="other">%d cartelle</item>
+    </plurals>
+    <plurals name="subject_objects">
+        <item quantity="one">%d oggetto</item>
+        <item quantity="other">%d oggetti</item>
+    </plurals>
+
+
+    <plurals name="item_count">
+        <item quantity="one">%d elemento</item>
+        <item quantity="other">%d elementi</item>
+    </plurals>
+
+    <!-- Titolo della barra durante la selezione. -->
+    <plurals name="selected_count">
+        <item quantity="one">%d selezionato</item>
+        <item quantity="other">%d selezionati</item>
+    </plurals>
+</resources>

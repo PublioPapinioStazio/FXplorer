@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Contenuto della finestra per creare una cartella: il campo del nome e, sotto, il motivo per
+    cui il nome scritto non va bene. Il motivo compare solo quando serve; a campo vuoto non si
+    dice niente, perche' il tasto spento e' gia' abbastanza chiaro.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="8dp">
+
+    <EditText
+        android:id="@+id/new_folder_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="@string/new_folder_hint"
+        android:inputType="text"
+        android:maxLines="1"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no" />
+
+    <TextView
+        android:id="@+id/new_folder_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textSize="13sp"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+</LinearLayout>

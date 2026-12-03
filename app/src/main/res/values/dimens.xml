@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Lato del riquadro a sinistra di ogni riga: ci sta l'icona, oppure l'anteprima di una
+        foto o di un video. Serve anche al codice, per chiedere le anteprime della misura giusta.
+    -->
+    <dimen name="entry_icon_size">40dp</dimen>
+</resources>

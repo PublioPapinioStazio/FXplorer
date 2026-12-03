@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sfondo di una riga: il tocco resta quello di sistema, e una riga selezionata prende una
+    velatura neutra. Si usa lo stato "activated" perche' la riga possa restare evidenziata
+    anche quando il dito non e' piu' sopra.
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item>
+        <selector>
+            <item android:state_activated="true">
+                <color android:color="?android:attr/colorControlHighlight" />
+            </item>
+            <item>
+                <color android:color="@android:color/transparent" />
+            </item>
+        </selector>
+    </item>
+</ripple>

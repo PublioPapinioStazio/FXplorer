@@ -1,0 +1,34 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.FXplorer" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar in tinta con la barra dell'app, come il gestore file di sistema. -->
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- Finestre di dialogo con i pulsanti neutri invece del viola del template. -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.FXplorer.Dialog</item>
+        <!-- Customize your theme here. -->
+    </style>
+
+    <!--
+        Scostamento applicato solo alle finestre di dialogo: i pulsanti prendono il colore del
+        testo normale invece del colore d'accento. Cosi' sono bianchi sul tema scuro e restano
+        leggibili sul tema chiaro, dove il bianco pieno sparirebbe sullo sfondo.
+    -->
+    <style name="ThemeOverlay.FXplorer.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.FXplorer.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.FXplorer.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.FXplorer.DialogButton</item>
+    </style>
+
+    <style name="Widget.FXplorer.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+</resources>

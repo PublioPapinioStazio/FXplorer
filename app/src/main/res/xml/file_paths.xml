@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Percorsi che il FileProvider puo' servire agli altri programmi. Copre l'intera memoria
+    interna, cioe' esattamente l'ambito dell'app: la radice qui e' la stessa che restituisce
+    Environment.getExternalStorageDirectory().
+-->
+<paths>
+    <external-path
+        name="memoria-interna"
+        path="." />
+</paths>

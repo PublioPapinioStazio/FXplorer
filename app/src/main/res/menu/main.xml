@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    I quattro tasti in alto a destra, sempre presenti e sempre come icone.
+    L'ordine da sinistra a destra e' quello chiesto dall'utente: elimina, condividi, sposta,
+    nuova cartella. Elimina, condividi e sposta dipendono dalla selezione e restano disabilitati
+    finche' non c'e' nulla di selezionato; la creazione di una cartella e' sempre disponibile.
+    L'abilitazione e' decisa in MainActivity.onPrepareOptionsMenu.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_delete"
+        android:icon="@drawable/ic_delete"
+        android:title="@string/action_delete"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_share"
+        android:icon="@drawable/ic_share"
+        android:title="@string/action_share"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_move"
+        android:icon="@drawable/ic_move"
+        android:title="@string/action_move"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_new_folder"
+        android:icon="@drawable/ic_new_folder"
+        android:title="@string/action_new_folder"
+        app:showAsAction="always" />
+
+    <!--
+        tendina dei tre puntini: tutto quello che riguarda gli oggetti nascosti.
+        La prima voce cambia etichetta secondo stato e tipologia della selezione, la seconda e'
+        un interruttore ricordato fra un avvio e l'altro. Etichette e stati sono decisi in
+        MainActivity.onPrepareOptionsMenu.
+    -->
+    <item
+        android:id="@+id/action_toggle_hidden"
+        android:title="@string/hidden_hide_action"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_show_hidden"
+        android:title="@string/hidden_show_toggle"
+        android:checkable="true"
+        app:showAsAction="never" />
+</menu>
