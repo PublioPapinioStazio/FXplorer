@@ -23,8 +23,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Disegna le righe della lista: a sinistra l'icona, o l'anteprima quando la voce e' una foto
- * o un video; poi il nome e una riga secondaria con il dettaglio (numero di elementi per le
+ * Disegna le righe della lista: a sinistra l'icona, o l'anteprima quando la voce e' una foto,
+ * un video o un PDF; poi il nome e una riga secondaria con il dettaglio (numero di elementi per le
  * cartelle, dimensione e data per i file).
  */
 final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> {
@@ -163,6 +163,9 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
         /** Anteprima che questa riga sta aspettando; null se non ne aspetta nessuna. */
         private String pendingKey;
 
+        /** Tipo della voce in attesa: decide come l'anteprima occupa il riquadro. */
+        private PreviewKind pendingKind;
+
         EntryHolder(View row) {
             super(row);
             icon = row.findViewById(R.id.entry_icon);
@@ -236,7 +239,7 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
             Bitmap ready = thumbnails.cached(key);
             if (ready != null) {
                 pendingKey = null;
-                showThumbnail(ready);
+                showThumbnail(ready, entry.preview);
                 return;
             }
             showIcon(R.drawable.ic_file);
@@ -245,6 +248,7 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
                 return;
             }
             pendingKey = key;
+            pendingKind = entry.preview;
             thumbnails.request(entry, key, this);
         }
 
@@ -255,7 +259,7 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
             }
             pendingKey = null;
             if (thumbnail != null) {
-                showThumbnail(thumbnail);
+                showThumbnail(thumbnail, pendingKind);
             }
         }
 
@@ -265,10 +269,12 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
             icon.setImageResource(drawableRes);
         }
 
-        private void showThumbnail(Bitmap thumbnail) {
+        private void showThumbnail(Bitmap thumbnail, PreviewKind kind) {
             // Senza togliere la tinta, l'anteprima verrebbe dipinta di grigio.
             ImageViewCompat.setImageTintList(icon, null);
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            // Foto e video riempiono il riquadro; di un PDF si vede la pagina intera, con la sua forma.
+            icon.setScaleType(kind == PreviewKind.PDF
+                    ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP);
             icon.setImageBitmap(thumbnail);
         }
     }

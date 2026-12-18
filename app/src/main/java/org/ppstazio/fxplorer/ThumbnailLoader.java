@@ -1,6 +1,9 @@
 package org.ppstazio.fxplorer;
 
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Matrix;
+import android.graphics.pdf.PdfRenderer;
 import android.media.ThumbnailUtils;
 import android.os.Handler;
 import android.os.Looper;
@@ -8,6 +11,8 @@ import android.util.Log;
 import android.util.LruCache;
 import android.util.Size;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,7 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Produce e conserva le anteprime di foto e video.
+ * Produce e conserva le anteprime di foto, video e PDF.
  *
  * Tre accorgimenti servono a non rallentare lo scorrimento della lista:
  * le anteprime gia' calcolate restano in una cache in memoria; una stessa anteprima non viene
@@ -125,13 +130,46 @@ final class ThumbnailLoader {
                     return ThumbnailUtils.createImageThumbnail(entry.file, size, null);
                 case VIDEO:
                     return ThumbnailUtils.createVideoThumbnail(entry.file, size, null);
+                case PDF:
+                    return renderPdfFirstPage(entry.file);
                 default:
                     return null;
             }
         } catch (Exception e) {
-            // File corrotto, formato che il decoder non gestisce, o lettura negata.
+            // File corrotto, formato che il decoder non gestisce, PDF protetto o lettura negata.
             Log.w(MainActivity.TAG, "anteprima non disponibile per " + entry.getName() + ": " + e);
             return null;
+        }
+    }
+
+    /**
+     * Prima pagina di un PDF, ridotta senza deformarla perche' stia nel riquadro, su fondo bianco.
+     * Ogni chiamata apre un proprio renderer: non sono condivisibili fra thread, e il pool ne usa due.
+     */
+    private Bitmap renderPdfFirstPage(File file) throws IOException {
+        PdfRenderer renderer = PdfPages.openRenderer(file);
+        try {
+            if (renderer.getPageCount() == 0) {
+                return null;
+            }
+            PdfRenderer.Page page = renderer.openPage(0);
+            try {
+                float scale = Math.min((float) size.getWidth() / page.getWidth(),
+                        (float) size.getHeight() / page.getHeight());
+                int width = Math.max(1, Math.round(page.getWidth() * scale));
+                int height = Math.max(1, Math.round(page.getHeight() * scale));
+                Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                // Le pagine PDF sono trasparenti dove non c'e' contenuto: sotto va la carta.
+                bitmap.eraseColor(Color.WHITE);
+                Matrix fit = new Matrix();
+                fit.setScale((float) width / page.getWidth(), (float) height / page.getHeight());
+                page.render(bitmap, null, fit, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                return bitmap;
+            } finally {
+                page.close();
+            }
+        } finally {
+            renderer.close();
         }
     }
 }

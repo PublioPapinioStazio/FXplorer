@@ -29,6 +29,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Visore dei PDF: si apre solo dall'elenco dei file, quindi non e' esportato. -->
+        <activity
+            android:name=".PdfViewerActivity"
+            android:exported="false" />
+
         <!--
             Serve alla condivisione: da Android 7 un percorso file:// non si puo' passare a un
             altro programma, quindi i file vanno offerti come indirizzi content:// tramite questo

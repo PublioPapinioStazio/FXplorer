@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fondo del visore PDF fra una pagina e l'altra, nel tema scuro. -->
+    <color name="pdf_viewer_background">#FF2C2C2C</color>
+</resources>

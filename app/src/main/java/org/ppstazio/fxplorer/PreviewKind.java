@@ -7,7 +7,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Tipo di anteprima ammesso per una voce. Solo foto e video ne hanno una: per tutto il resto
+ * Tipo di anteprima ammesso per una voce. Solo foto, video e PDF ne hanno una: per tutto il resto
  * resta l'icona.
  *
  * Il riconoscimento avviene per estensione, con un elenco esplicito invece di
@@ -21,7 +21,9 @@ enum PreviewKind {
     /** Immagine ferma. */
     IMAGE,
     /** Video: l'anteprima e' un fotogramma. */
-    VIDEO;
+    VIDEO,
+    /** Documento PDF: l'anteprima e' la prima pagina, e il tocco lo apre nel visore interno. */
+    PDF;
 
     private static final Set<String> IMAGE_EXTENSIONS = unmodifiableSetOf(
             "jpg", "jpeg", "jfif", "png", "gif", "bmp", "webp",
@@ -43,6 +45,9 @@ enum PreviewKind {
         }
         if (VIDEO_EXTENSIONS.contains(extension)) {
             return VIDEO;
+        }
+        if (extension.equals("pdf")) {
+            return PDF;
         }
         return NONE;
     }

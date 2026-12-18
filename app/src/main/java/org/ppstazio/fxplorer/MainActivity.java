@@ -32,13 +32,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.FileProvider;
-import androidx.core.graphics.Insets;
 import androidx.core.graphics.drawable.DrawableCompat;
-import androidx.core.view.OnApplyWindowInsetsListener;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -113,7 +107,7 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
-        applySystemBarInsets();
+        SystemBarInsets.apply(getWindow(), findViewById(R.id.root));
 
         root = Environment.getExternalStorageDirectory();
         currentDir = root;
@@ -402,21 +396,18 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
      * Passa i file scelti a un altro programma. Solo file: il tasto e' spento se fra le voci
      * selezionate c'e' una cartella, e qui le si scartano comunque.
      *
-     * I file non si possono offrire come percorsi {@code file://}: da Android 7 verrebbe
-     * sollevata un'eccezione. Si passano invece come indirizzi {@code content://} generati dal
-     * FileProvider dichiarato nel manifest, con il permesso di lettura allegato all'intento e
-     * valido solo per quella condivisione.
+     * I file si passano come indirizzi {@code content://}, con il permesso di lettura allegato
+     * all'intento e valido solo per quella condivisione: vedi {@link ExternalApps}.
      */
     private void shareSelection() {
         List<FsEntry> selected = adapter.selectedEntries();
         ArrayList<Uri> uris = new ArrayList<>(selected.size());
-        String authority = getPackageName() + ".fileprovider";
         for (FsEntry entry : selected) {
             if (entry.directory) {
                 continue;
             }
             try {
-                uris.add(FileProvider.getUriForFile(this, authority, entry.file));
+                uris.add(ExternalApps.contentUriFor(this, entry.file));
             } catch (IllegalArgumentException e) {
                 Log.w(TAG, "non condivisibile: " + entry.file.getAbsolutePath(), e);
             }
@@ -655,12 +646,25 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
 
     @Override
     public void onEntryClick(FsEntry entry) {
-        // Le cartelle protette da Android non si aprono: non essendoci modo di operare al loro
-        // interno, entrarci non avrebbe scopo. La lista non le rende nemmeno cliccabili.
-        if (entry.directory && entry.accessible) {
-            showDirectory(entry.file);
+        if (entry.directory) {
+            // Le cartelle protette da Android non si aprono: non essendoci modo di operare al loro
+            // interno, entrarci non avrebbe scopo. La lista non le rende nemmeno cliccabili.
+            if (entry.accessible) {
+                showDirectory(entry.file);
+            }
+            return;
         }
-        // Ai file, in questa fase, non e' ancora associata alcuna azione.
+        // Fra i file, per ora, si aprono solo i PDF, nel visore interno. Agli altri non e'
+        // ancora associata alcuna azione.
+        if (entry.preview == PreviewKind.PDF) {
+            openPdf(entry.file);
+        }
+    }
+
+    private void openPdf(File file) {
+        Intent intent = new Intent(this, PdfViewerActivity.class);
+        intent.putExtra(PdfViewerActivity.EXTRA_PATH, file.getAbsolutePath());
+        startActivity(intent);
     }
 
     /** Carica e mostra una cartella, aggiornando percorso in testata, stato vuoto e tasto indietro. */
@@ -731,33 +735,6 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
             moveHereButton.setEnabled(allowed);
             moveHereButton.setAlpha(allowed ? 1f : DISABLED_ALPHA);
         }
-    }
-
-    /**
-     * Scosta il contenuto dalle barre di sistema.
-     *
-     * Da Android 15 il sistema **impone** alle app con targetSdk alto di disegnare sotto le barre,
-     * e su Android 16 non si puo' rinunciare: senza questo, sul Titan 2 l'intestazione del percorso
-     * finiva interamente dietro la barra di stato e la prima riga dell'elenco spariva sotto la barra
-     * dell'app. Su Android 11 il sistema riservava ancora lo spazio da se', quindi lo stesso APK si
-     * comportava in due modi diversi.
-     *
-     * Qui si dichiara il disegno a tutto schermo **su entrambi** e si applicano i margini a mano: un
-     * solo comportamento, e nessuna misura scritta a mano nel codice — le da' il sistema.
-     */
-    private void applySystemBarInsets() {
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root),
-                new OnApplyWindowInsetsListener() {
-                    @Override
-                    public WindowInsetsCompat onApplyWindowInsets(View view,
-                                                                  WindowInsetsCompat insets) {
-                        Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()
-                                | WindowInsetsCompat.Type.displayCutout());
-                        view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                        return insets;
-                    }
-                });
     }
 
     /** Risolve un attributo di colore del tema nel valore effettivo. */
