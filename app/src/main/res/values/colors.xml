@@ -9,4 +9,6 @@
     <color name="white">#FFFFFFFF</color>
     <!-- Fondo del visore PDF fra una pagina e l'altra; le pagine restano bianche. -->
     <color name="pdf_viewer_background">#FFE4E4E4</color>
+    <!-- Icona degli APK nella lista: il verde ufficiale del robot Android, uguale in entrambi i temi. -->
+    <color name="apk_icon">#FF3DDC84</color>
 </resources>

@@ -11,6 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.core.widget.ImageViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -160,6 +161,9 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
         /** Tinta grigia delle icone, da rimettere quando la riga torna a mostrare un'icona. */
         private final ColorStateList iconTint;
 
+        /** Tinta dell'icona degli APK: il verde del robot Android, come lo si riconosce ovunque. */
+        private final ColorStateList apkTint;
+
         /** Anteprima che questa riga sta aspettando; null se non ne aspetta nessuna. */
         private String pendingKey;
 
@@ -174,6 +178,7 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
             date = row.findViewById(R.id.entry_date);
             check = row.findViewById(R.id.entry_check);
             iconTint = ImageViewCompat.getImageTintList(icon);
+            apkTint = ContextCompat.getColorStateList(row.getContext(), R.color.apk_icon);
         }
 
         void bind(final FsEntry entry) {
@@ -230,9 +235,9 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
          * precedente, perche' la riga viene riciclata.
          */
         private void bindIcon(FsEntry entry) {
-            if (entry.preview == PreviewKind.NONE) {
+            if (!entry.preview.hasThumbnail()) {
                 pendingKey = null;
-                showIcon(entry.directory ? R.drawable.ic_folder : R.drawable.ic_file);
+                showIcon(iconFor(entry), entry.preview == PreviewKind.APK ? apkTint : iconTint);
                 return;
             }
             String key = ThumbnailLoader.keyOf(entry);
@@ -242,7 +247,7 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
                 showThumbnail(ready, entry.preview);
                 return;
             }
-            showIcon(R.drawable.ic_file);
+            showIcon(R.drawable.ic_file, iconTint);
             if (thumbnails.hasFailed(key)) {
                 pendingKey = null;
                 return;
@@ -263,9 +268,17 @@ final class EntryAdapter extends RecyclerView.Adapter<EntryAdapter.EntryHolder> 
             }
         }
 
-        private void showIcon(int drawableRes) {
+        /** Icona fissa delle voci senza anteprima: cartella, APK o file generico. */
+        private int iconFor(FsEntry entry) {
+            if (entry.directory) {
+                return R.drawable.ic_folder;
+            }
+            return entry.preview == PreviewKind.APK ? R.drawable.ic_apk : R.drawable.ic_file;
+        }
+
+        private void showIcon(int drawableRes, ColorStateList tint) {
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            ImageViewCompat.setImageTintList(icon, iconTint);
+            ImageViewCompat.setImageTintList(icon, tint);
             icon.setImageResource(drawableRes);
         }
 

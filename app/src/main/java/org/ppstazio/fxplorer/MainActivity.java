@@ -75,6 +75,13 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
      */
     private final List<File> pendingMove = new ArrayList<>();
 
+    /**
+     * APK da installare appena si torna dalle impostazioni con l'autorizzazione concessa. Si imposta
+     * solo quando l'utente sceglie di aprirle, e al ritorno si azzera comunque: tornando senza aver
+     * concesso nulla, l'installazione non deve partire piu' tardi per sorpresa.
+     */
+    private File pendingInstall;
+
     private View permissionPanel;
     private View listPanel;
     private TextView pathHeader;
@@ -203,6 +210,14 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
         listPanel.setVisibility(granted ? View.VISIBLE : View.GONE);
         if (granted) {
             showDirectory(currentDir);
+        }
+        // Ritorno dalle impostazioni aperte per autorizzare l'installazione delle app.
+        if (pendingInstall != null) {
+            File apk = pendingInstall;
+            pendingInstall = null;
+            if (getPackageManager().canRequestPackageInstalls()) {
+                startInstall(apk);
+            }
         }
     }
 
@@ -654,10 +669,44 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
             }
             return;
         }
-        // Fra i file, per ora, si aprono solo i PDF, nel visore interno. Agli altri non e'
-        // ancora associata alcuna azione.
+        // Fra i file, per ora, solo i PDF si aprono, nel visore interno, e solo gli APK si
+        // installano. Agli altri non e' ancora associata alcuna azione.
         if (entry.preview == PreviewKind.PDF) {
             openPdf(entry.file);
+        } else if (entry.preview == PreviewKind.APK) {
+            installApk(entry.file);
+        }
+    }
+
+    /**
+     * Installa un APK con il programma di installazione di sistema. Se FXplorer non e' ancora
+     * autorizzato a installare app sconosciute, prima lo spiega e porta alle impostazioni; al
+     * ritorno, se l'autorizzazione c'e', l'installazione parte da sola (vedi {@link #onResume()}).
+     */
+    private void installApk(final File apk) {
+        if (getPackageManager().canRequestPackageInstalls()) {
+            startInstall(apk);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.install_permission_title)
+                .setMessage(R.string.install_permission_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.install_permission_open,
+                        new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                pendingInstall = apk;
+                                openUnknownSourcesSettings();
+                            }
+                        })
+                .show();
+    }
+
+    private void startInstall(File apk) {
+        Log.d(TAG, "installazione di " + apk.getAbsolutePath());
+        if (!ExternalApps.install(this, apk)) {
+            toast(getString(R.string.install_failed));
         }
     }
 
@@ -800,6 +849,18 @@ public class MainActivity extends AppCompatActivity implements EntryAdapter.OnEn
             // Su qualche ROM la schermata per la singola app non esiste: si apre l'elenco generale.
             Log.w(TAG, "schermata permesso per singola app non disponibile", e);
             startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+        }
+    }
+
+    /** Schermata "installa app sconosciute" di FXplorer, o l'elenco generale se manca. */
+    private void openUnknownSourcesSettings() {
+        Intent forThisApp = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:" + getPackageName()));
+        try {
+            startActivity(forThisApp);
+        } catch (Exception e) {
+            Log.w(TAG, "schermata app sconosciute per singola app non disponibile", e);
+            startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES));
         }
     }
 }

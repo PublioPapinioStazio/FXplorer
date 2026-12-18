@@ -9,6 +9,13 @@
     -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
+    <!--
+        Installazione degli APK toccati nella lista. La dichiarazione e' obbligatoria: senza, il
+        programma di installazione di sistema rifiuta le richieste dell'app. L'autorizzazione vera,
+        "installa app sconosciute", la concede l'utente dalle impostazioni di sistema.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"

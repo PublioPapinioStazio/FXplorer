@@ -1,6 +1,7 @@
 package org.ppstazio.fxplorer;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -20,7 +21,39 @@ import java.io.File;
  */
 final class ExternalApps {
 
+    private static final String APK_MIME_TYPE = "application/vnd.android.package-archive";
+
     private ExternalApps() {
+    }
+
+    /**
+     * Passa un APK al programma di installazione di sistema, che chiede conferma all'utente,
+     * gestisce gli aggiornamenti e segnala da se' gli errori (firma diversa, versione piu' vecchia).
+     * Niente selettore: l'installazione deve arrivare li', non a un'app qualsiasi.
+     *
+     * Va chiamato solo con l'autorizzazione "installa app sconosciute" gia' concessa: senza, il
+     * programma di installazione rifiuterebbe la richiesta.
+     *
+     * @return false se l'installazione non si e' potuta avviare.
+     */
+    static boolean install(Activity activity, File apk) {
+        Uri uri;
+        try {
+            uri = contentUriFor(activity, apk);
+        } catch (IllegalArgumentException e) {
+            Log.w(MainActivity.TAG, "APK non offribile all'installazione: " + apk.getAbsolutePath(), e);
+            return false;
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(uri, APK_MIME_TYPE);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            activity.startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            Log.w(MainActivity.TAG, "nessun programma di installazione disponibile", e);
+            return false;
+        }
     }
 
     /**

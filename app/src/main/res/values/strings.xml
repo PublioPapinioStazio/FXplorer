@@ -63,6 +63,12 @@
     <string name="pdf_error_password">Il PDF è protetto da password: si può aprire con un\'altra app dal menu</string>
     <string name="pdf_error_empty">Il PDF non contiene pagine</string>
 
+    <!-- Installazione degli APK: richiesta dell'autorizzazione e fallimento dell'avvio. -->
+    <string name="install_permission_title">Installazione di app</string>
+    <string name="install_permission_message">Per installare le app, FXplorer deve essere autorizzato a installare app sconosciute. Nelle impostazioni che si aprono attiva l\'autorizzazione e torna indietro: l\'installazione partirà da sola.</string>
+    <string name="install_permission_open">Apri impostazioni</string>
+    <string name="install_failed">Non è stato possibile avviare l\'installazione</string>
+
     <!-- Tendina degli oggetti nascosti. -->
     <string name="hidden_hide_action">Nascondi %1$s</string>
     <string name="hidden_reveal_action">Mostra %1$s</string>

@@ -7,8 +7,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Tipo di anteprima ammesso per una voce. Solo foto, video e PDF ne hanno una: per tutto il resto
- * resta l'icona.
+ * Tipo di file, per quel che serve alla lista: quale anteprima si puo' tentare oppure, per chi non
+ * ne ha, quale icona mostrare. Foto, video e PDF hanno un'anteprima; gli APK un'icona propria; per
+ * tutto il resto resta l'icona generica.
  *
  * Il riconoscimento avviene per estensione, con un elenco esplicito invece di
  * {@code MimeTypeMap}, cosi' l'insieme dei formati e' prevedibile e non dipende dalla ROM
@@ -23,7 +24,9 @@ enum PreviewKind {
     /** Video: l'anteprima e' un fotogramma. */
     VIDEO,
     /** Documento PDF: l'anteprima e' la prima pagina, e il tocco lo apre nel visore interno. */
-    PDF;
+    PDF,
+    /** Pacchetto di installazione: nessuna anteprima ma un'icona propria, e il tocco lo installa. */
+    APK;
 
     private static final Set<String> IMAGE_EXTENSIONS = unmodifiableSetOf(
             "jpg", "jpeg", "jfif", "png", "gif", "bmp", "webp",
@@ -49,7 +52,15 @@ enum PreviewKind {
         if (extension.equals("pdf")) {
             return PDF;
         }
+        if (extension.equals("apk")) {
+            return APK;
+        }
         return NONE;
+    }
+
+    /** true se per questo tipo si chiede un'anteprima, invece di mostrare un'icona fissa. */
+    boolean hasThumbnail() {
+        return this == IMAGE || this == VIDEO || this == PDF;
     }
 
     private static Set<String> unmodifiableSetOf(String... values) {
